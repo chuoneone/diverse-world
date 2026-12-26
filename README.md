@@ -15,10 +15,12 @@
 | `index.html` | 遊戲主選單、選擇關卡、暖身、給帶領的老師 |
 | `loud-day.html` | 世界太大聲的一天：聲音、光線、字面理解、計畫改變 |
 | `focus-day.html` | 分心的第一天：注意力被拉走、記不住交代、衝動 |
-| `reading-day.html` | 小安的開學日：字會跳動、聽不完整、數字翻面、抄寫 |
+| `reading-day.html` | 小安的開學日：平常和大家一樣；讀、寫、算時比較慢、比較費力，用說的就很好 |
 | `lib/kit-core.js` | 共用 3D 引擎：光影、反射、泛光、感官特效、自動調整畫質 |
 | `lib/kit-people.js` | 人物外型與動作 |
 | `lib/kit-world.js` | 教室、黑板、桌椅、樹木等場景零件 |
+| `lib/quest.js` | 畫面上方的任務條和方向箭頭，三關共用 |
+| `lib/voice.js`、`voice/` | 播放預錄的人聲；沒有音檔的句子會改用瀏覽器內建語音 |
 
 ## 想改編？
 
@@ -43,6 +45,7 @@ python -m http.server 8000
 ### 修改前先知道
 
 - 沒有建置步驟，改完重新整理就能看到。四個頁面共用 `lib/`，改 `lib/` 會同時影響全部。
+- 人聲用 edge-tts 預錄。改了台詞要重錄：`pip install edge-tts`，再執行 `python tools/build_voice.py`（只錄新的句子，斷線就再跑一次）。
 - three.js 0.149 已放在 `lib/`；中文字體從 Google Fonts 載入，需要連網。
 - 網址加 `?q=low`、`?q=mid`、`?q=high` 可以固定畫質。
 - 關卡的「已完成」記錄只存在使用者自己的瀏覽器（`localStorage`），不會上傳任何資料。

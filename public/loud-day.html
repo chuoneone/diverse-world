@@ -47,6 +47,7 @@ body:not(.playing) .hud{display:none}
 .bar i{position:absolute;inset:0 auto 0 0;width:20%;background:var(--calm);border-radius:5px}
 .bar b{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35);left:100%}
 #obj{font-size:14px;line-height:1.55}
+#obj{display:none}
 #obj .lab{display:block;margin-bottom:3px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim)}
@@ -60,7 +61,7 @@ kbd{font-family:var(--ui);font-size:11px;border:1px solid var(--line);border-bot
 
 #cross{left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 #prompt{left:50%;top:calc(50% + 34px);transform:translateX(-50%);font-size:14px;padding:6px 12px;border-radius:8px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
-#toast{left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:14px;padding:8px 14px;border-radius:8px;background:rgba(224,87,79,.92);color:#fff;max-width:min(520px,calc(100vw - 340px));text-align:center;transition:opacity .4s}
+#toast{left:50%;top:calc(122px + env(safe-area-inset-top,0px));transform:translateX(-50%);font-size:14px;padding:8px 14px;border-radius:8px;background:rgba(224,87,79,.92);color:#fff;max-width:min(520px,calc(100vw - 340px));text-align:center;transition:opacity .4s}
 @media (max-width:760px){#toast{top:auto;bottom:calc(46vh);max-width:calc(100vw - 32px)}}
 
 #bottom{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(760px,calc(100vw - 32px));display:grid;gap:10px;justify-items:center}
@@ -257,6 +258,10 @@ body.touch #keys{display:none}
 <script src="lib/kit-core.js"></script>
 <script src="lib/kit-people.js"></script>
 <script src="lib/kit-world.js"></script>
+<script src="voice/list.js"></script>
+<script src="lib/voice.js"></script>
+<script src="lib/quest.js"></script>
+<script>Voice.page('loud')</script>
 <script>
 (function(){
 'use strict';
@@ -580,7 +585,7 @@ function buildPeople(){
     for(const s of [-1,1]) for(const dx of [-0.8,0,0.8]){
       if(Math.random()<(K.tier?.34:.6) && !az) continue;
       if(az&&dx===0.8) continue; // 玩家與阿哲的位子
-      const n=person({x:x+dx,z:z+s*0.72,seated:true,ry:s>0?Math.PI:0,group:'cafe',gesture:pick(['eat','eat','laugh',null]),talk:Math.random()<.5?.8:0});
+      const n=person({...(az&&s===-1&&dx===0?{girl:false}:{}),x:x+dx,z:z+s*0.72,seated:true,ry:s>0?Math.PI:0,group:'cafe',gesture:pick(['eat','eat','laugh',null]),talk:Math.random()<.5?.8:0});
       mealTray(x+dx,.76,z+s*.24);
       if(az&&s===-1&&dx===0){tableMate=n;n.st.gesture='laugh';}
     }
@@ -601,6 +606,7 @@ function initAudio(){
   noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   // 殘響：走廊和餐廳的回音比教室長，安靜角幾乎沒有
   const ir=AC.createBuffer(2,AC.sampleRate*1.8,AC.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/q.length,3.2);}
+  Voice.init(AC,master);
   const cv=AC.createConvolver();cv.buffer=ir;wet=AC.createGain();wet.gain.value=.1;master.connect(cv);cv.connect(wet);wet.connect(lpf);
   // babble
   babbleOut=AC.createGain();babbleOut.gain.value=0;babbleOut.connect(master);
@@ -613,7 +619,7 @@ function initAudio(){
     if(pan){pan.pan.value=rnd(-.9,.9);g.connect(pan);pan.connect(babbleOut);}else g.connect(babbleOut);
     o.start();voices.push({o,f1,f2,g,base,next:AC.currentTime+rnd(0,1)});
   }
-  setInterval(scheduleBabble,180);
+  let bt=setInterval(scheduleBabble,180);Voice.crowd(babbleOut,1.1,()=>{clearInterval(bt);voices.forEach(v=>{try{v.o.stop();}catch(e){}});voices=[];});
   // fluorescent hum
   humGain=AC.createGain();humGain.gain.value=0;
   const h1=AC.createOscillator();h1.type='sawtooth';h1.frequency.value=120;const hl=AC.createBiquadFilter();hl.type='lowpass';hl.frequency.value=700;
@@ -694,10 +700,24 @@ function garble(s,amt){if(amt<=0)return s;const junk='▒░＊…嗡';return [.
 function showSub(name,text,dur,muffle=true){subName=name;subRaw=text;subMuffle=muffle;subUntil=gT+dur+0.4;$('#who').textContent=name;renderSub();$('#sub').hidden=false;}
 function renderSub(){const amt=subMuffle?clamp((S.load-55)/90,0,0.42)+(S.hp?0.18:0):0;$('#subTxt').textContent=garble(subRaw,amt);$('#sub').classList.toggle('muffled',S.hp&&subMuffle);}
 const VOICE={'陳老師':170,'阿哲':150,'打菜阿姨':230,'林老師':200,'廣播':140,'同學':160,'後面的同學':140};
-function say(name,text,dur){dur=dur??(1.8+[...text].length*0.12);showSub(name,text,dur);speak(dur);talk(Math.min(dur*0.75,6),VOICE[name]||160);return wait(dur);}
+function say(name,text,dur){const v=Voice.play(name,text,{vol:name==='廣播'?1.1:1,hp:name==='廣播'?650:0,lp:S.load>55?Math.max(900,9000-(S.load-55)*180):0}); // 負荷越高，聲音越悶
+  dur=Math.max(dur??(1.8+[...text].length*0.12),v+.45);showSub(name,text,dur);speak(v||dur);if(!v)talk(Math.min(dur*0.75,6),VOICE[name]||160);return wait(dur);}
 function think(text,dur){dur=dur??(2.2+[...text].length*0.11);$('#thought').textContent=text;$('#thought').hidden=false;thoughtUntil=gT+dur+0.3;return wait(dur);}
 function toast(text,sec=3){$('#toast').textContent=text;$('#toast').hidden=false;toastUntil=gT+sec;}
 function setObjective(t){$('#objText').textContent=t;}
+function quest(){
+  if(!S.playing||S.melting||S.modal||S.choice||!$('#fade').hidden){Quest.hide();return;}
+  const mv=isTouch?'左下走路，右邊拖曳轉頭':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 走路，滑鼠轉頭',e=isTouch?'點「互動」':'按 <kbd>E</kbd>',calm=isTouch?'太吵時：點「耳罩」或「深呼吸」':'太吵時：<kbd>Q</kbd> 耳罩，按住 <kbd>F</kbd> 深呼吸';
+  const ph=S.phase,z=S.zone;let t=$('#objText').textContent,d='',a=null;const at=(x,y,zz,n)=>[{x,y,z:zz},n];
+  if(z!=='class'&&/703/.test(t)){t='走到「703」教室';d=mv;a=at(2.9,1.8,9.25,'703 教室');}
+  else if(ph==='goSeat'){t='坐到有黃色便條紙的位子';d='靠窗那一排第三個。走過去'+e+'坐下';a=at(seatPos.x,1.1,seatPos.z,'你的位子');}
+  else if(ph==='class'){t='撐過早自習';d=calm;}
+  else if(ph==='toCafe'){t='去餐廳吃午餐';d=mv;a=z==='class'?at(2.9,1.6,9.25,'出口'):at(-3,1.8,-12,'餐廳');}
+  else if(ph==='getLunch'){t='去打菜窗口拿午餐';d='走到窗口前'+e;a=at(-17.4,1.5,-14,'打菜窗口');}
+  else if(ph==='findTable'){t='找位子坐下來吃飯';d='選阿哲那桌，或角落的空桌，走過去'+e;}
+  else if(ph==='toQuiet'){t='去「學習教室」休息';d=calm;a=z==='cafe'?at(-3,1.8,-12,'出口'):z==='quiet'?at(2,1.5,-35,'林老師'):at(0,1.9,-30,'學習教室');if(z==='quiet'){t='和林老師說話';d='走過去'+e;}}
+  Quest.set(t,d);Quest.arrow(a&&a[0],a&&a[1],camera);
+}
 function choose(opts,timeout){
   return new Promise(res=>{
     const box=$('#choices');box.innerHTML='';
@@ -738,6 +758,7 @@ function spike(v,flash=0,shake=0){addLoad(v,true);S.pulse=Math.min(1,(S.pulse||0
 const keys={};let yaw=0,pitch=0,dragLook=false,mouseDown=false;
 function lockPointer(){try{const p=renderer.domElement.requestPointerLock();if(p&&p.catch)p.catch(()=>{dragLook=true;});}catch(e){dragLook=true;}}
 document.addEventListener('pointerlockerror',()=>{dragLook=true;});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement&&(S.choice||S.modal||!S.playing))document.exitPointerLock();}); // 鎖定晚一步生效時，視窗已經開著就放開滑鼠
 renderer.domElement.addEventListener('click',()=>{if(S.playing&&!S.choice&&!S.modal&&!isTouch&&!document.pointerLockElement)lockPointer();});
 renderer.domElement.addEventListener('mousedown',()=>{mouseDown=true;});
 addEventListener('mouseup',()=>{mouseDown=false;});
@@ -1255,6 +1276,7 @@ function frame(){
   requestAnimationFrame(frame);
   const dt=Math.min(clock.getDelta(),0.05);
   update(dt);
+  quest();
   pipe.render(camera,dt);
 }
 camera.position.set(0,1.5,46);
