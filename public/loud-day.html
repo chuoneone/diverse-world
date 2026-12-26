@@ -405,12 +405,12 @@ function buildHall(){
     colliders.push({minX:x-.21,maxX:x+.21,minZ:z1,maxZ:z2});}
   lockers(-2.68,-8,6);lockers(-2.68,14,26);lockers(2.68,14,26);lockers(2.68,-26,-8);
   const hang=(txt,z,o={})=>{const a={w:1024,h:140,size:64,...o};plane(3.4,.46,signTex(txt[0],a),0,2.72,z+.02,0,true);if(txt[1])plane(3.4,.46,signTex(txt[1],a),0,2.72,z-.02,Math.PI,true);box(3.45,.5,.025,0,2.72,z,o.b||0x1e3f60,false);for(const s of [-1.5,1.5])box(.015,.24,.015,s,3.08,z,0x888888,false);};
-  hang(['← 餐廳　　　703 教室 →','← 703 教室　　　餐廳 →'],22);hang(['↑ 資源教室（安靜角）'],-6,{bg:'#4f7a5c',b:0x3b5e46});
+  hang(['← 餐廳　　　703 教室 →','← 703 教室　　　餐廳 →'],22);hang(['↑ 學習教室（安靜角）'],-6,{bg:'#4f7a5c',b:0x3b5e46});
   const p703=signTex('703',{bg:'#f5f1e4',fg:'#24323c',size:84,w:256,h:128,border:'#24323c'});
   plane(.6,.3,p703,2.88,2.85,9.25,-Math.PI/2,true);
   plane(.6,.3,p703,2.56,2.75,7.87,0,true);plane(.6,.3,p703,2.56,2.75,7.83,Math.PI,true);box(.64,.34,.03,2.56,2.75,7.85,0x24323c,false);
   plane(.9,.3,signTex('餐廳',{bg:'#f5f1e4',fg:'#7a2c22',size:80,w:256,h:96,border:'#7a2c22'}),-2.88,2.9,-12,Math.PI/2,true);
-  plane(1.2,.3,signTex('資源教室',{bg:'#f5f1e4',fg:'#2f5e46',size:70,w:320,h:96,border:'#2f5e46'}),0,2.85,-29.88,0,true);
+  plane(1.2,.3,signTex('學習教室',{bg:'#f5f1e4',fg:'#2f5e46',size:70,w:320,h:96,border:'#2f5e46'}),0,2.85,-29.88,0,true);
   const post=(w,h,t,x,y,z,r)=>{const s=Math.sign(x);box(.02,h+.08,w+.08,x+s*.01,y,z,0x8a6f52,false);plane(w,h,t,x-s*.006,y,z,r);};
   post(.8,1.1,signTex('走廊\n請慢行',{bg:'#f2c14e',fg:'#3a2a10',size:72,w:256,h:352}),-2.88,1.8,10,Math.PI/2);
   post(.8,1.1,signTex('珍惜\n水資源',{bg:'#7fb7d9',fg:'#123',size:72,w:256,h:352}),2.88,1.8,-5.2,-Math.PI/2);
@@ -892,7 +892,7 @@ async function classSupport(){
   await think('我還是不太習慣改變。但是我知道為什麼改，也知道接下來會怎樣。',4.2);addLoad(-4);
   await say('陳老師','下課前要做兩件事，我寫在小卡上給你：一、交聯絡簿。二、明天帶繳費單。',5);
   await think('兩件事，寫下來了。不用怕漏掉。',2.8);
-  await say('陳老師','這是你的休息卡。覺得「太多了」的時候，把卡片放在桌上，就可以去資源教室，不用解釋。',5.5);
+  await say('陳老師','這是你的休息卡。覺得「太多了」的時候，把卡片放在桌上，就可以去學習教室，不用解釋。',5.5);
   await say('陳老師','這張卡是我和輔導老師、特教老師，還有你的家人一起討論的。每一科的老師都知道，你想調整也可以跟我們說。',7);
   await think('黑板旁邊的時鐘慢了三分鐘，窗戶下面的牆少了一塊磁磚。心裡有空間的時候，我會看到很多東西。',5);
   S.stats.noticed=true;S.busy=false;
@@ -963,7 +963,7 @@ async function sitCafe(withAzhe){
   await think(SUP?'好大聲。沒關係，我有休息卡。我知道可以去哪裡。':'太多了。我需要一個安靜的地方。現在。',3.4);
   stand(withAzhe?-8.7:-5.5,withAzhe?-15.2:-19.6,-Math.PI/2);
   S.phase='toQuiet';S.busy=false;
-  setObjective('離開餐廳，去走廊最裡面的「資源教室」（安靜角）。按住 F 深呼吸、Q 戴耳罩可以幫你撐過去。');
+  setObjective('離開餐廳，去走廊最裡面的「學習教室」（安靜角）。按住 F 深呼吸、Q 戴耳罩可以幫你撐過去。');
 }
 async function talkLin(){
   S.busy=true;
@@ -1043,7 +1043,7 @@ function endGame(){
 // ================= START
 let started=false,ready=false;
 async function init(){
-  try{await Promise.race([Promise.all([document.fonts.load('80px "LXGW WenKai TC"','歡迎新同學！9月1日（一）值日生：17號今日認識班級交聯絡簿繳費單晴光國民中學穿堂班公約準時尊重整潔休息一下沒關係'),document.fonts.load('bold 64px "Noto Sans TC"','← 餐廳 703 教室 → ↑ 資源教室（安靜角）走廊請慢行珍惜水資源品德教育月尊重包容今日菜單滷雞腿炸魚排炒高麗菜')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('80px "LXGW WenKai TC"','歡迎新同學！9月1日（一）值日生：17號今日認識班級交聯絡簿繳費單晴光國民中學穿堂班公約準時尊重整潔休息一下沒關係'),document.fonts.load('bold 64px "Noto Sans TC"','← 餐廳 703 教室 → ↑ 學習教室（安靜角）走廊請慢行珍惜水資源品德教育月尊重包容今日菜單滷雞腿炸魚排炒高麗菜')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   buildWorld();buildPeople();
   tray=new THREE.Group();
   mealTray(0,0,0,tray);tray.scale.setScalar(1.15);
