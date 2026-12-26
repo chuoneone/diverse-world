@@ -1,0 +1,10 @@
+{
+  "name": "diverse-world",
+  "compatibility_date": "2026-07-13",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "diverse.spedmix.com", "custom_domain": true }
+  ],
+  // 只上架 public 裡的檔案
+  "assets": { "directory": "./public" }
+}

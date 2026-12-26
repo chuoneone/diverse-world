@@ -2,16 +2,23 @@
 
 三段 3D 第一人稱體驗，讓國中生走進三位同學的一天，感受每個人接收世界的方式都不一樣，再想想環境和身邊的人可以怎麼調整。
 
-線上體驗：https://chuoneone.github.io/diverse-world/
+線上體驗：https://diverse.spedmix.com
+
+（舊網址 https://chuoneone.github.io/diverse-world/ 會自動轉到新網址。）
 
 ## 內容
 
-| 檔案 | 內容 |
+網站本體都在 `public/`。根目錄的四個 `.html` 只負責把舊網址轉到新網址。
+
+| `public/` 裡的檔案 | 內容 |
 |---|---|
 | `index.html` | 遊戲主選單、選擇關卡、暖身、給帶領的老師 |
 | `loud-day.html` | 世界太大聲的一天：聲音、光線、字面理解、計畫改變 |
 | `focus-day.html` | 分心的第一天：注意力被拉走、記不住交代、衝動 |
 | `reading-day.html` | 小安的開學日：字會跳動、聽不完整、數字翻面、抄寫 |
+| `lib/kit-core.js` | 共用 3D 引擎：光影、反射、泛光、感官特效、自動調整畫質 |
+| `lib/kit-people.js` | 人物外型與動作 |
+| `lib/kit-world.js` | 教室、黑板、桌椅、樹木等場景零件 |
 
 ## 想改編？
 
@@ -19,25 +26,25 @@
 
 ```bash
 git clone https://github.com/chuoneone/diverse-world.git
-cd diverse-world
+cd diverse-world/public
 python -m http.server 8000
 ```
 
-打開 http://localhost:8000 就能看到。也可以直接用瀏覽器開啟 `index.html`。
+打開 http://localhost:8000 就能看到。
 
 ### 發布成自己的網站
 
 1. 在 GitHub 按 **Fork**。
-2. 到你 fork 的 repo：Settings → Pages，Source 選 `main` 分支、`/ (root)`。
-3. 一分鐘左右，網址會是 `https://你的帳號.github.io/diverse-world/`。
+2. 把 `public/` 裡的檔案搬到根目錄，蓋掉原本的四個轉址頁；各頁開頭的 `canonical`、`og:` 網址改成自己的。
+3. Settings → Pages，Source 選 `main` 分支、`/ (root)`，一分鐘左右就會上線。
+
+用 Cloudflare 的話，把 `wrangler.jsonc` 的網域改成自己的，再執行 `npx wrangler deploy`（push 不會自動部署）。
 
 ### 修改前先知道
 
-- 每個檔案都是單一 HTML，程式、畫面和特效都寫在裡面，沒有建置步驟。四個檔案之間互相獨立，改一個不會影響其他。
-- 需要連網：three.js 和中文字體是從 CDN 載入的。
-  - `loud-day.html` 使用 three.js 0.149（jsDelivr）。
-  - 其他三個檔案使用 three.js r128（cdnjs）。
-  - 兩個版本的寫法不完全相同，程式碼不能直接在檔案之間複製貼上。
+- 沒有建置步驟，改完重新整理就能看到。四個頁面共用 `lib/`，改 `lib/` 會同時影響全部。
+- three.js 0.149 已放在 `lib/`；中文字體從 Google Fonts 載入，需要連網。
+- 網址加 `?q=low`、`?q=mid`、`?q=high` 可以固定畫質。
 - 關卡的「已完成」記錄只存在使用者自己的瀏覽器（`localStorage`），不會上傳任何資料。
 
 ### 改編時請保留的原則
